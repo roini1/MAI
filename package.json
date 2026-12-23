@@ -1,0 +1,17 @@
+{
+  "name": "m-ai-hub",
+  "version": "1.0.0",
+  "description": "M AI \u2014 Multi-Engine AI Command Hub (DeepSeek, Qwen, Gemini, GPT, Claude, OpenRouter, Groq, Mistral, Custom/Termux)",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync android",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

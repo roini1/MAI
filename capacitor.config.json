@@ -1,0 +1,18 @@
+{
+  "appId": "com.mai.hub",
+  "appName": "M AI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  },
+  "android": {
+    "backgroundColor": "#07080c",
+    "allowMixedContent": true
+  }
+}
