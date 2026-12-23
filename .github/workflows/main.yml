@@ -1,0 +1,118 @@
+name: Build M AI Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Auto-extract ZIP if uploaded as single archive
+        run: |
+          if [ ! -f "package.json" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Extracting $ZIP_FILE..."
+              command -v unzip >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y unzip)
+              unzip -o "$ZIP_FILE" -d .
+            else
+              echo "ERROR: package.json dan file ZIP tidak ditemukan di repo."
+              exit 1
+            fi
+          fi
+          ls -la
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Add Android platform (Capacitor 6)
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply M AI launcher icons & splash screen
+        run: |
+          RES_SRC="android-assets/res"
+          RES_DST="android/app/src/main/res"
+          if [ -d "$RES_SRC" ]; then
+            cp -rf "$RES_SRC"/* "$RES_DST"/
+            if [ -f "$RES_SRC/drawable/splash.png" ]; then
+              for d in "$RES_DST"/drawable-*; do
+                if [ -d "$d" ] && [ -f "$d/splash.png" ]; then
+                  cp -f "$RES_SRC/drawable/splash.png" "$d/splash.png"
+                fi
+              done
+            fi
+          fi
+
+      - name: Patch AndroidManifest.xml & system bars theme
+        run: |
+          python3 - <<'PY'
+          import os, re
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          if "android.permission.INTERNET" not in xml:
+              xml = xml.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
+
+          if 'android:usesCleartextTraffic=' not in xml:
+              xml = xml.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+
+          if 'android:windowSoftInputMode=' not in xml:
+              xml = xml.replace("<activity", '<activity android:windowSoftInputMode="adjustResize"', 1)
+          else:
+              xml = re.sub(r'android:windowSoftInputMode="[^"]*"', 'android:windowSoftInputMode="adjustResize"', xml)
+
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(xml)
+          print("Patched AndroidManifest.xml OK")
+
+          styles_path = "android/app/src/main/res/values/styles.xml"
+          if os.path.exists(styles_path):
+              with open(styles_path, "r", encoding="utf-8") as f:
+                  sxml = f.read()
+              if "android:statusBarColor" not in sxml and "</style>" in sxml:
+                  inject = (
+                      '        <item name="android:statusBarColor">#07080c</item>\n'
+                      '        <item name="android:navigationBarColor">#07080c</item>\n'
+                  )
+                  sxml = sxml.replace("</style>", inject + "    </style>", 1)
+                  with open(styles_path, "w", encoding="utf-8") as f:
+                      f.write(sxml)
+                  print("Patched styles.xml OK")
+          PY
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload M AI APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: M-AI-Hub-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
