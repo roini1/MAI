@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080c" />
+  <title>M AI — Multi-AI Command Hub</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="obsidian">
+  <canvas id="ember-canvas"></canvas>
+  <div class="ambient-aura"></div>
+
+  <!-- Boot / Splash Reactor Animation -->
+  <div id="boot-screen">
+    <div class="boot-reactor">
+      <div class="boot-ring r3"></div>
+      <div class="boot-ring r1"></div>
+      <div class="boot-ring r2"></div>
+      <img src="./assets/logo.jpg" alt="M AI" class="boot-logo" />
+    </div>
+    <h1 class="boot-title">M AI</h1>
+    <p class="boot-sub">Multi-Engine Neural Hub</p>
+    <div class="boot-bar-wrap"><div class="boot-bar" id="boot-bar"></div></div>
+    <div class="boot-status" id="boot-status">Menyalakan inti bara…</div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <button class="icon-btn" id="btn-open-drawer" aria-label="Riwayat Chat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+        <button class="brand-pill" id="btn-open-picker" aria-label="Ganti Provider AI">
+          <img src="./assets/icon-192.png" alt="M AI" class="brand-avatar" />
+          <div class="brand-meta">
+            <span class="brand-name">M AI</span>
+            <span class="brand-sub" id="active-provider-label"><span class="dot-status demo"></span>DeepSeek</span>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+      <div class="header-right">
+        <span class="mode-badge" id="mode-badge">DEMO</span>
+        <button class="icon-btn" id="btn-new-chat" aria-label="Chat Baru" title="Chat Baru">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="views-container">
+      <!-- VIEW 1: CHAT -->
+      <section class="view active" id="view-chat">
+        <div class="scroll-area" id="chat-scroll">
+          <div id="chat-empty" class="hero-empty">
+            <div class="hero-emblem-wrap">
+              <div class="hero-emblem-ring"></div>
+              <img src="./assets/logo.jpg" alt="M AI Core" class="hero-emblem" />
+            </div>
+            <h2 class="hero-title">Satu Inti, <span>Semua AI</span></h2>
+            <p class="hero-desc">Jalankan DeepSeek, Qwen, Gemini, GPT, Claude, OpenRouter, Groq, Mistral, hingga server Termux lokal dalam satu aplikasi.</p>
+            <div class="hero-providers-row" id="hero-provider-chips"></div>
+            <div class="quick-grid">
+              <button class="quick-card" data-prompt="Buatkan tombol HTML CSS dengan animasi bara api modern yang bisa langsung di-preview">
+                <strong>🔥 Animasi HTML</strong>
+                <span>Tombol bara api + live preview</span>
+              </button>
+              <button class="quick-card" data-prompt="Buatkan contoh aplikasi Python Kivy BoxLayout sederhana dengan tombol interaktif">
+                <strong>🐍 Python / Kivy</strong>
+                <span>Template UI mobile siap jalan</span>
+              </button>
+              <button class="quick-card" data-prompt="Tunjukkan perbandingan singkat cara menulis class di C++ dan Ruby">
+                <strong>⚔️ C++ &amp; Ruby</strong>
+                <span>Komparasi kode cepat</span>
+              </button>
+              <button class="quick-card" data-prompt="Jelaskan cara menghubungkan DeepSeek, Qwen, Gemini, GPT, dan Claude dengan 1 API key OpenRouter">
+                <strong>🧠 Multi-AI Guide</strong>
+                <span>Tips hemat 1 key untuk banyak model</span>
+              </button>
+            </div>
+          </div>
+          <div id="msg-list" class="msg-list"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <div id="att-strip" class="att-preview-strip" style="display:none;"></div>
+          <div class="composer-box">
+            <button class="attach-btn" id="btn-attach" aria-label="Lampirkan file atau gambar" title="Lampirkan Kode / Gambar">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </button>
+            <input type="file" id="file-input" multiple accept="image/*,.py,.cpp,.c,.h,.rb,.kv,.html,.css,.js,.ts,.json,.txt,.md,.xml,.kt,.java,.sh,.yml,.yaml" hidden />
+            <textarea id="chat-input" class="composer-input" rows="1" placeholder="Tanya M AI… (atau tempel kode error)"></textarea>
+            <button class="send-btn" id="btn-send" aria-label="Kirim">
+              <svg id="send-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ARENA (Multi-AI serentak) -->
+      <section class="view" id="view-arena">
+        <div class="scroll-area" id="arena-scroll">
+          <div class="section-head-card">
+            <div class="section-head-row">
+              <div>
+                <h2 class="section-title">⚔️ Arena Multi-AI</h2>
+                <p class="section-sub">Kirim 1 prompt ke beberapa AI secara paralel &amp; bandingkan hasilnya.</p>
+              </div>
+              <button class="btn btn-sm" id="btn-arena-layout">1 Kolom</button>
+            </div>
+            <div class="arena-chips" id="arena-provider-chips"></div>
+          </div>
+          <div id="arena-results" class="arena-grid"></div>
+        </div>
+        <div class="composer-wrap">
+          <div class="composer-box">
+            <textarea id="arena-input" class="composer-input" rows="1" placeholder="Prompt untuk semua AI di Arena…"></textarea>
+            <button class="send-btn" id="btn-arena-send" aria-label="Jalankan Arena">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: VAULT (API Keys & Custom Endpoints) -->
+      <section class="view" id="view-vault">
+        <div class="scroll-area">
+          <div class="section-head-card">
+            <div class="section-head-row">
+              <div>
+                <h2 class="section-title">🔐 Vault API &amp; Model</h2>
+                <p class="section-sub" id="vault-summary">Memuat status provider…</p>
+              </div>
+              <button class="btn btn-sm" id="btn-clear-keys">Hapus Key</button>
+            </div>
+            <div class="vault-banner">
+              <strong>Tips Hemat HP:</strong> Semua API key tersimpan <strong>lokal di HP kamu</strong>. Belum punya banyak key? Cukup daftar 1 key di <strong>OpenRouter</strong> untuk akses DeepSeek, Qwen, Gemini, GPT, dan Claude sekaligus. Model ID bebas diketik manual kapan saja bila ada rilisan model terbaru.
+            </div>
+          </div>
+
+          <div id="vault-providers-list"></div>
+
+          <div class="setting-card" style="margin-top:14px;">
+            <h3 class="section-title" style="font-size:14.5px; margin-bottom:4px;">🧠 Persona System Prompt</h3>
+            <p class="section-sub" style="margin-bottom:8px;">Menentukan gaya jawaban semua AI yang terhubung.</p>
+            <div class="model-chips" id="preset-chips" style="margin-bottom:8px;"></div>
+            <textarea id="system-prompt-input" class="textarea-ctrl" rows="3"></textarea>
+            <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary btn-sm" id="btn-save-prompt">Simpan Persona</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="scroll-area">
+          <div class="section-head-card">
+            <h2 class="section-title">⚙️ Setelan &amp; Tema</h2>
+            <p class="section-sub">Kustomisasi tampilan, animasi partikel, parameter model, dan cadangan data.</p>
+          </div>
+
+          <div class="setting-card">
+            <strong style="font-size:13px;">Tema Visual</strong>
+            <div class="theme-grid" id="theme-grid">
+              <button class="theme-btn" data-theme="obsidian"><span class="theme-swatch" style="background:linear-gradient(135deg,#ff6a1a,#e6391d)"></span>Obsidian Ember</button>
+              <button class="theme-btn" data-theme="crimson"><span class="theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#be123c)"></span>Crimson Drive</button>
+              <button class="theme-btn" data-theme="amoled"><span class="theme-swatch" style="background:linear-gradient(135deg,#000,#ff731d)"></span>AMOLED Black</button>
+              <button class="theme-btn" data-theme="cyan"><span class="theme-swatch" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)"></span>Cyber Cyan</button>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Animasi Partikel Bara</strong>
+                <span>Atur intensitas canvas 60fps</span>
+              </div>
+              <select id="opt-particles" class="select-ctrl" style="width:120px;">
+                <option value="full">Full 60fps</option>
+                <option value="eco">Hemat</option>
+                <option value="off">Mati</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Mode Streaming / Typewriter</strong>
+                <span>Animasi teks mengalir halus</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="opt-stream" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Fallback Mode Demo</strong>
+                <span>Balas simulasi lokal jika API key kosong</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="opt-demo" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Temperature: <span id="val-temp">0.7</span></strong>
+                <span>Kreativitas jawaban AI</span>
+              </div>
+              <input type="range" id="opt-temp" min="0" max="1.5" step="0.1" value="0.7" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Max Tokens: <span id="val-tokens">2048</span></strong>
+                <span>Panjang maksimal jawaban</span>
+              </div>
+              <input type="range" id="opt-tokens" min="512" max="8192" step="256" value="2048" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Ukuran Teks: <span id="val-font">14.5</span>px</strong>
+                <span>Kenyamanan baca di HP</span>
+              </div>
+              <input type="range" id="opt-font" min="13" max="18" step="0.5" value="14.5" />
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <strong style="font-size:13px; display:block; margin-bottom:8px;">Cadangan &amp; Ekspor Data</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-sm" id="btn-export-md">Ekspor Chat (.md)</button>
+              <button class="btn btn-sm" id="btn-export-json">Backup JSON</button>
+              <button class="btn btn-sm" id="btn-import-json">Impor JSON</button>
+              <input type="file" id="import-input" accept=".json,application/json" hidden />
+              <button class="btn btn-danger btn-sm" id="btn-clear-history">Hapus Riwayat</button>
+              <button class="btn btn-danger btn-sm" id="btn-factory-reset">Reset Total</button>
+            </div>
+          </div>
+
+          <div class="setting-card" id="diag-card" style="font-size:12px; color:var(--text-dim);"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Dock -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <div class="nav-indicator" id="nav-indicator"></div>
+      <button class="nav-btn active" data-view="chat" data-idx="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Chat</span>
+      </button>
+      <button class="nav-btn" data-view="arena" data-idx="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Arena</span>
+      </button>
+      <button class="nav-btn" data-view="vault" data-idx="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Vault</span>
+      </button>
+      <button class="nav-btn" data-view="settings" data-idx="3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Setelan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Shared Backdrop -->
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- History Drawer -->
+  <aside id="history-drawer" class="drawer" aria-label="Daftar Obrolan">
+    <div class="drawer-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <img src="./assets/icon-192.png" alt="M AI" style="width:28px; height:28px; border-radius:8px;" />
+        <strong>Riwayat M AI</strong>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-drawer-new">+ Baru</button>
+    </div>
+    <input type="text" id="history-search" class="input-ctrl" placeholder="Cari obrolan…" />
+    <div id="history-list" class="drawer-list"></div>
+  </aside>
+
+  <!-- Quick Provider Picker Bottom Sheet -->
+  <div id="provider-sheet" class="sheet" aria-label="Pilih AI">
+    <div class="sheet-grab"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>Pilih Mesin AI Aktif</strong>
+      <button class="btn btn-sm" id="btn-sheet-vault">Atur API Keys</button>
+    </div>
+    <div id="provider-sheet-list" class="sheet-list"></div>
+  </div>
+
+  <!-- Live HTML Preview Modal -->
+  <div id="preview-modal" class="modal">
+    <div class="modal-head">
+      <strong style="font-size:13.5px; color:var(--accent-2);">▶ Live HTML Preview</strong>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" id="btn-preview-copy">Salin Kode</button>
+        <button class="btn btn-danger btn-sm" id="btn-preview-close">Tutup</button>
+      </div>
+    </div>
+    <iframe id="preview-frame" class="preview-frame" sandbox="allow-scripts"></iframe>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-container"></div>
+
+  <script src="./particles.js"></script>
+  <script src="./markdown.js"></script>
+  <script src="./providers.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

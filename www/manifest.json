@@ -1,0 +1,13 @@
+{
+  "name": "M AI — Multi-AI Command Hub",
+  "short_name": "M AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
+  "description": "Aplikasi AI multi-engine (DeepSeek, Qwen, Gemini, GPT, Claude, OpenRouter, Groq, Mistral, Custom/Termux) dengan animasi bara api dan UI responsif.",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
